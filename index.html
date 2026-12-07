@@ -177,7 +177,7 @@ function showSelected(){
 ['files','cameraInput','pdfFiles'].forEach(id=>$(id).addEventListener('change',showSelected));
 
 // Gemini API key is kept only for this browser tab session.
-const GEMINI_MODEL = 'gemini-2.5-flash';
+const GEMINI_MODEL = 'gemini-3.5-flash-lite';
 function getGeminiKey(){ return sessionStorage.getItem('gemini_api_key') || ''; }
 function updateApiState(){
   const hasKey = !!getGeminiKey();

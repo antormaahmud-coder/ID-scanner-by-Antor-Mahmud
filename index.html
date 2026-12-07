@@ -1,9 +1,9 @@
- <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="bn">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Family Card NID Scanner</title>
+<title>Antor Mahmud • Free NID OCR Scanner</title>
 <style>
 :root{--bg:#080d19;--panel:#111b2d;--line:#263b59;--cyan:#13c9d8;--green:#13b981;--pink:#d946a6;--text:#f4f7fb;--muted:#a9b5c8}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#172644,#080d19 55%);color:var(--text);font-family:system-ui,"Noto Sans Bengali",sans-serif;padding:18px}
@@ -17,12 +17,14 @@ input[type=file]{display:none}.upload{border:2px dashed #287c91;border-radius:16
 .member{border:1px solid var(--line);border-radius:15px;padding:16px;margin:14px 0;background:#0c1728}
 .member h3{margin:0 0 12px}.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field label{display:block;color:#b8c9df;font-size:13px;margin:0 0 5px}.field.full{grid-column:1/-1}
 .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.actions button{flex:1}
+.progress-wrap{height:9px;background:#1d2c43;border-radius:20px;overflow:hidden;margin-top:10px}.progress-bar{height:100%;width:0;background:linear-gradient(90deg,var(--green),var(--cyan));transition:width .2s}.raw-ocr{margin-top:12px}.raw-ocr summary{cursor:pointer;color:#7fe6d5;font-weight:700}.raw-ocr textarea{min-height:130px;margin-top:8px}.confidence{color:#8eeaf0;font-size:12px;margin:8px 0}.creator-credit{text-align:center;color:#8eeaf0;font-weight:800;letter-spacing:.7px;font-size:14px;padding:8px 10px 14px;text-shadow:0 0 14px #13c9d855}
 footer{text-align:center;color:#7f8ca2;font-size:12px;padding:20px}
 @media(max-width:560px){body{padding:10px}.fields{grid-template-columns:1fr}.hero,.panel{padding:15px}.actions button{min-width:100%}}
 </style>
 </head>
 <body>
 <main>
+<div class="creator-credit">Create by Antor Mahmud</div>
 <section class="hero">
   <div class="tag">✦ FAMILY CARD ASSISTANT ✦</div>
   <h1>বাংলা ও English NID Scanner</h1>
@@ -49,7 +51,9 @@ footer{text-align:center;color:#7f8ca2;font-size:12px;padding:20px}
     <button id="scanBtn">🔎 স্ক্যান শুরু</button>
     <button class="secondary" id="clearBtn">সব মুছুন</button>
   </div>
-  <div id="status" role="status">স্ক্যানের জন্য ছবি নির্বাচন করুন। প্রথমবার OCR ভাষার ফাইল ইন্টারনেট থেকে লোড হবে।</div>
+  <div id="status" role="status">স্ক্যানের জন্য ছবি নির্বাচন করুন। প্রথমবার বাংলা ও ইংরেজি OCR ফাইল ইন্টারনেট থেকে লোড হবে।</div>
+  <div class="progress-wrap" aria-label="স্ক্যান অগ্রগতি"><div class="progress-bar" id="progressBar"></div></div>
+  <p class="hint">উন্নত OCR: ছবি বড় করা, গ্রেস্কেল ও কনট্রাস্ট উন্নত করা হবে। OCR এই ডিভাইসের ব্রাউজারেই চলবে।</p>
 </section>
 
 <section class="panel">
@@ -65,7 +69,7 @@ footer{text-align:center;color:#7f8ca2;font-size:12px;padding:20px}
   <h3>গোপনীয়তা ও নির্ভুলতা</h3>
   <p class="hint">OCR এই ব্রাউজারেই চলে; এই পেজে কোনো নিজস্ব সার্ভারে ছবি পাঠানো হয় না। OCR ভুল করতে পারে, তাই প্রতিটি ঘর NID-এর সঙ্গে মিলিয়ে সংশোধন করুন। NID নম্বর ও ঠিকানা সংবেদনশীল—অন্যের NID ব্যবহারের আগে অনুমতি নিন। এই পেজে তথ্য স্থায়ীভাবে সংরক্ষণ করা হয় না।</p>
 </section>
-<footer>Family Card Scanner • Local browser OCR • Verify every field before use</footer>
+<footer>Create by Antor Mahmud • Free Tesseract.js OCR • Verify every field before use</footer>
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
@@ -90,7 +94,7 @@ function render(){
  ${field('জন্মতারিখ','dob',r.dob)}
  ${field('NID নম্বর','nid',r.nid)}
  ${field('ঠিকানা','address',r.address,true)}
- </div><p class="hint">ইংরেজি নাম NID-তে না থাকলে ফাঁকা রাখুন; অনুমান করা বানান যাচাই ছাড়া ব্যবহার করবেন না।</p>
+ </div><p class="confidence">OCR confidence: ${r.confidence==null?'—':Math.round(r.confidence)+'%'} • উৎস: ${esc(r.source||'ম্যানুয়ালি যোগ করা')}</p><details class="raw-ocr"><summary>মূল OCR লেখা দেখুন / সংশোধন করুন</summary><textarea readonly>${esc(r.rawText||'')}</textarea></details><p class="hint">ইংরেজি নাম NID-তে না থাকলে ফাঁকা রাখুন; অনুমান করা বানান যাচাই ছাড়া ব্যবহার করবেন না।</p>
  </article>`).join('');
  root.querySelectorAll('.member input').forEach(inp=>inp.addEventListener('input',e=>{
    const i=Number(e.target.closest('.member').dataset.index);records[i][e.target.dataset.key]=e.target.value;
@@ -100,12 +104,13 @@ function render(){
  }));
 }
 function clean(s){return (s||'').replace(/[ \t]+/g,' ').trim();}
+function westernDigits(s){return String(s||'').replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));}
 function afterLabel(lines,patterns){
  for(let i=0;i<lines.length;i++){
    const line=lines[i];
    for(const p of patterns){
      const m=line.match(p);
-     if(m){let v=clean(line.slice(m.index+m[0].length).replace(/^[:：\- ]+/,''));
+     if(m){let v=clean(line.slice(m.index+m[0].length).replace(/^[:：ঃ\- ]+/,''));
        if(v.length>1)return v;
        if(lines[i+1])return clean(lines[i+1]);
      }
@@ -113,22 +118,36 @@ function afterLabel(lines,patterns){
  }
  return '';
 }
-function extract(text){
+function extract(text,confidence,source){
  const lines=text.split(/\r?\n/).map(clean).filter(Boolean);
- const joined=lines.join(' ');
- const date=(joined.match(/\b(?:0?[1-9]|[12]\d|3[01])[-/.](?:0?[1-9]|1[0-2])[-/.](?:19|20)?\d{2}\b/)||[])[0]||'';
+ const joined=westernDigits(lines.join(' '));
+ const date=(joined.match(/\b(?:0?[1-9]|[12]\d|3[01])[-/.](?:0?[1-9]|1[0-2])[-/.](?:19|20)?\d{2}\b|\b(?:19|20)\d{2}[-/.](?:0?[1-9]|1[0-2])[-/.](?:0?[1-9]|[12]\d|3[01])\b/)||[])[0]||'';
  const nid=(joined.match(/\b\d{10,17}\b/)||[])[0]||'';
  return {
-  bnName:afterLabel(lines,[/নাম\s*[:：]?/,/নামঃ/]),
+  bnName:afterLabel(lines,[/নাম\s*[:：ঃ]?/,/নামঃ/]),
   enName:afterLabel(lines,[/Name\s*[:：]?/i]),
-  fatherBn:afterLabel(lines,[/পিতা(?:র নাম)?\s*[:：]?/,/পিতার নামঃ/]),
+  fatherBn:afterLabel(lines,[/পিতা(?:র নাম)?\s*[:：ঃ]?/,/পিতার নামঃ/]),
   fatherEn:afterLabel(lines,[/Father(?:'s)? Name\s*[:：]?/i]),
-  motherBn:afterLabel(lines,[/মাতা(?:র নাম)?\s*[:：]?/,/মাতার নামঃ/]),
+  motherBn:afterLabel(lines,[/মাতা(?:র নাম)?\s*[:：ঃ]?/,/মাতার নামঃ/]),
   motherEn:afterLabel(lines,[/Mother(?:'s)? Name\s*[:：]?/i]),
-  dob:afterLabel(lines,[/জন্ম তারিখ\s*[:：]?/,/Date of Birth\s*[:：]?/i])||date,
-  nid:afterLabel(lines,[/জাতীয় পরিচয়পত্র নম্বর\s*[:：]?/,/NID No\.?\s*[:：]?/i,/ID NO\.?\s*[:：]?/i])||nid,
-  address:afterLabel(lines,[/ঠিকানা\s*[:：]?/,/Address\s*[:：]?/i])
+  dob:afterLabel(lines,[/জন্ম তারিখ\s*[:：ঃ]?/,/Date of Birth\s*[:：]?/i,/জন্ম তারিখঃ/])||date,
+  nid:afterLabel(lines,[/জাতীয় পরিচয়পত্র নম্বর\s*[:：ঃ]?/,/NID No\.?\s*[:：]?/i,/ID NO\.?\s*[:：]?/i,/National ID\s*(?:No|Number)?\s*[:：]?/i])||nid,
+  address:afterLabel(lines,[/ঠিকানা\s*[:：ঃ]?/,/Address\s*[:：]?/i]),
+  confidence,source,rawText:text
  };
+}
+function updateProgress(p){$('progressBar').style.width=Math.max(0,Math.min(100,p))+'%';}
+async function enhanceImage(source){
+ const bitmap=await createImageBitmap(source);
+ const maxWidth=2600, scale=Math.min(2.2,maxWidth/bitmap.width,2.2);
+ const w=Math.max(1,Math.round(bitmap.width*scale)),h=Math.max(1,Math.round(bitmap.height*scale));
+ const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
+ const ctx=canvas.getContext('2d',{willReadFrequently:true});
+ ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);ctx.drawImage(bitmap,0,0,w,h);bitmap.close?.();
+ const image=ctx.getImageData(0,0,w,h),d=image.data;
+ // Gentle grayscale + contrast; avoid hard thresholding that can erase Bengali matras.
+ for(let i=0;i<d.length;i+=4){const y=.299*d[i]+.587*d[i+1]+.114*d[i+2];const v=Math.max(0,Math.min(255,(y-118)*1.28+128));d[i]=d[i+1]=d[i+2]=v;}
+ ctx.putImageData(image,0,0);return canvas;
 }
 function getSelectedFiles(){
  return [...$('files').files,...$('cameraInput').files,...$('pdfFiles').files];
@@ -149,7 +168,7 @@ async function fileToImages(file){
   for(let n=1;n<=pdf.numPages;n++){
    $('status').textContent=`${file.name}: PDF পৃষ্ঠা ${n}/${pdf.numPages} প্রস্তুত হচ্ছে`;
    const page=await pdf.getPage(n);
-   const viewport=page.getViewport({scale:1.8});
+   const viewport=page.getViewport({scale:2.2});
    const canvas=document.createElement('canvas');
    canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);
    await page.render({canvasContext:canvas.getContext('2d'),viewport}).promise;
@@ -163,25 +182,30 @@ async function fileToImages(file){
 $('scanBtn').addEventListener('click',async()=>{
  const files=getSelectedFiles();if(!files.length){$('status').textContent='ক্যামেরা দিয়ে ছবি তুলুন, গ্যালারি থেকে ছবি নিন অথবা PDF নির্বাচন করুন।';return;}
  if(!window.Tesseract){$('status').textContent='OCR লাইব্রেরি লোড হয়নি। ইন্টারনেট সংযোগ পরীক্ষা করে পেজ রিফ্রেশ করুন।';return;}
- $('scanBtn').disabled=true;
+ $('scanBtn').disabled=true;updateProgress(0);
  let worker;
  try{
-  $('status').textContent='OCR প্রস্তুত হচ্ছে…';
+  $('status').textContent='বাংলা ও ইংরেজি OCR প্রস্তুত হচ্ছে… প্রথমবার কিছুটা সময় লাগতে পারে।';
   worker=await Tesseract.createWorker('ben+eng',1,{logger:m=>{
-    if(m.status)$('status').textContent=`${m.status}${m.progress!=null?' — '+Math.round(m.progress*100)+'%':''}`;
+    if(m.status){$('status').textContent=`OCR প্রস্তুতি: ${m.status}${m.progress!=null?' — '+Math.round(m.progress*100)+'%':''}`;}
   }});
+  await worker.setParameters({preserve_interword_spaces:'1',tessedit_pageseg_mode:Tesseract.PSM.AUTO});
+  let pagesTotal=0;
+  for(const file of files){if(file.type==='application/pdf'){const b=await file.arrayBuffer();const pdf=await pdfjsLib.getDocument({data:b}).promise;pagesTotal+=pdf.numPages;}else pagesTotal++;}
   let count=0;
   for(const file of files){
    const pages=await fileToImages(file);
    for(const page of pages){
-    count++;
-    $('status').textContent=`স্ক্যান হচ্ছে ${count}: ${page.name}`;
-    const result=await worker.recognize(page.source);
-    const data=extract(result.data.text);
-    data.source=page.name;records.push(data);render();
+    count++;$('status').textContent=`ছবি উন্নত করা হচ্ছে ${count}/${pagesTotal}: ${page.name}`;
+    let prepared;
+    try{prepared=await enhanceImage(page.source);}catch(e){prepared=page.source;}
+    $('status').textContent=`বাংলা ও English লেখা পড়া হচ্ছে ${count}/${pagesTotal}: ${page.name}`;
+    const result=await worker.recognize(prepared);
+    const data=extract(result.data.text,result.data.confidence,page.name);
+    records.push(data);render();updateProgress(count/pagesTotal*100);
    }
   }
-  $('status').textContent='স্ক্যান শেষ। প্রতিটি তথ্য মূল NID/PDF-এর সঙ্গে মিলিয়ে সংশোধন করুন। OCR ভুল করতে পারে।';
+  $('status').textContent=`স্ক্যান শেষ: ${count}টি ছবি/পৃষ্ঠা পড়া হয়েছে। প্রতিটি তথ্য মূল NID-এর সঙ্গে মিলিয়ে যাচাই করুন।`;
  }catch(err){$('status').textContent='স্ক্যান করা যায়নি: '+err.message+'. পরিষ্কার ছবি ও ইন্টারনেট সংযোগ দিয়ে আবার চেষ্টা করুন।';}
  finally{if(worker)await worker.terminate();$('scanBtn').disabled=false;}
 });

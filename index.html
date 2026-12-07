@@ -31,6 +31,24 @@ footer{text-align:center;color:#7f8ca2;font-size:12px;padding:20px}
   <p>একাধিক সদস্যের NID ছবি স্ক্যান করে তথ্য শনাক্ত, যাচাই ও একসঙ্গে কপি করুন।</p>
 </section>
 
+<section class="panel" id="geminiPanel">
+  <div class="row" style="align-items:center">
+    <h2 style="margin:0">🔑 Gemini API সেটিংস</h2>
+    <span class="tag" id="apiState">API সেট করা নেই</span>
+  </div>
+  <p>নিজের Gemini API Key এখানে বসান। যাচাই সফল হলে এই ব্রাউজার সেশনে ব্যবহার হবে।</p>
+  <div class="row">
+    <input id="geminiKey" type="password" placeholder="Gemini API Key পেস্ট করুন" autocomplete="off" spellcheck="false">
+    <button type="button" class="secondary" id="toggleGeminiKey" style="flex:0 0 auto">দেখুন</button>
+  </div>
+  <div class="actions">
+    <button type="button" id="verifyGeminiBtn">🔍 Key যাচাই করুন</button>
+    <button type="button" class="secondary" id="removeGeminiBtn">Key মুছুন</button>
+  </div>
+  <p id="apiStatus" class="hint" role="status">Gemini ব্যবহার করতে API Key দিন। Key শুধু এই ট্যাবের sessionStorage-এ থাকবে।</p>
+  <p class="hint">সতর্কতা: এটি সরাসরি ব্রাউজার থেকে Gemini-তে ছবি পাঠায়। তাই Key পুরোপুরি গোপন নয় এবং NID-এর ছবি Google-এর API-তে যাবে। নিজের/অনুমতিপ্রাপ্ত NID ছাড়া ব্যবহার করবেন না। পাবলিক ব্যবহারের জন্য নিরাপদ Backend প্রয়োজন।</p>
+</section>
+
 <section class="panel">
   <h2>📷 NID ছবি আপলোড</h2>
   <p>এক বা একাধিক NID-এর পরিষ্কার ছবি নির্বাচন করুন। বাংলা ও ইংরেজি লেখা পড়ার চেষ্টা করা হবে।</p>
@@ -51,9 +69,9 @@ footer{text-align:center;color:#7f8ca2;font-size:12px;padding:20px}
     <button id="scanBtn">🔎 স্ক্যান শুরু</button>
     <button class="secondary" id="clearBtn">সব মুছুন</button>
   </div>
-  <div id="status" role="status">স্ক্যানের জন্য ছবি নির্বাচন করুন। প্রথমবার বাংলা ও ইংরেজি OCR ফাইল ইন্টারনেট থেকে লোড হবে।</div>
+  <div id="status" role="status">স্ক্যানের জন্য ছবি নির্বাচন করুন। Gemini Key যাচাই করা থাকলে AI OCR, না থাকলে Tesseract OCR চলবে।</div>
   <div class="progress-wrap" aria-label="স্ক্যান অগ্রগতি"><div class="progress-bar" id="progressBar"></div></div>
-  <p class="hint">উন্নত OCR: ছবি বড় করা, গ্রেস্কেল ও কনট্রাস্ট উন্নত করা হবে। OCR এই ডিভাইসের ব্রাউজারেই চলবে।</p>
+  <p class="hint">Gemini AI OCR-এর জন্য যাচাইকৃত Key ব্যবহার হবে। Key না থাকলে Tesseract স্থানীয়ভাবে চলবে।</p>
 </section>
 
 <section class="panel">
@@ -67,9 +85,9 @@ footer{text-align:center;color:#7f8ca2;font-size:12px;padding:20px}
 
 <section class="panel">
   <h3>গোপনীয়তা ও নির্ভুলতা</h3>
-  <p class="hint">OCR এই ব্রাউজারেই চলে; এই পেজে কোনো নিজস্ব সার্ভারে ছবি পাঠানো হয় না। OCR ভুল করতে পারে, তাই প্রতিটি ঘর NID-এর সঙ্গে মিলিয়ে সংশোধন করুন। NID নম্বর ও ঠিকানা সংবেদনশীল—অন্যের NID ব্যবহারের আগে অনুমতি নিন। এই পেজে তথ্য স্থায়ীভাবে সংরক্ষণ করা হয় না।</p>
+  <p class="hint">Tesseract ব্যবহার করলে OCR এই ব্রাউজারেই চলে। Gemini ব্যবহার করলে নির্বাচিত NID ছবি Google Gemini API-তে পাঠানো হয়। OCR/AI ভুল করতে পারে, তাই প্রতিটি ঘর NID-এর সঙ্গে মিলিয়ে সংশোধন করুন। NID নম্বর ও ঠিকানা সংবেদনশীল—অন্যের NID ব্যবহারের আগে অনুমতি নিন। এই পেজে তথ্য স্থায়ীভাবে সংরক্ষণ করা হয় না।</p>
 </section>
-<footer>Create by Antor Mahmud • Free Tesseract.js OCR • Verify every field before use</footer>
+<footer>Create by Antor Mahmud • Gemini AI + Free Tesseract.js OCR • Verify every field before use</footer>
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
@@ -158,6 +176,85 @@ function showSelected(){
 }
 ['files','cameraInput','pdfFiles'].forEach(id=>$(id).addEventListener('change',showSelected));
 
+// Gemini API key is kept only for this browser tab session.
+const GEMINI_MODEL = 'gemini-2.5-flash';
+function getGeminiKey(){ return sessionStorage.getItem('gemini_api_key') || ''; }
+function updateApiState(){
+  const hasKey = !!getGeminiKey();
+  $('apiState').textContent = hasKey ? 'Gemini প্রস্তুত' : 'API সেট করা নেই';
+  $('apiState').style.color = hasKey ? '#7fe6d5' : '#f5c16c';
+  if(hasKey && !$('geminiKey').value) $('geminiKey').placeholder = 'Key এই ট্যাবে সংরক্ষিত আছে';
+}
+$('toggleGeminiKey').addEventListener('click',()=>{
+  const input=$('geminiKey');
+  input.type=input.type==='password'?'text':'password';
+  $('toggleGeminiKey').textContent=input.type==='password'?'দেখুন':'লুকান';
+});
+$('removeGeminiBtn').addEventListener('click',()=>{
+  sessionStorage.removeItem('gemini_api_key');
+  $('geminiKey').value='';
+  $('apiStatus').textContent='এই ট্যাব থেকে API Key মুছে ফেলা হয়েছে।';
+  updateApiState();
+});
+$('verifyGeminiBtn').addEventListener('click',async()=>{
+  const key=$('geminiKey').value.trim();
+  if(!key){$('apiStatus').textContent='আগে Gemini API Key দিন।';return;}
+  $('verifyGeminiBtn').disabled=true;
+  $('apiStatus').textContent='API Key যাচাই হচ্ছে...';
+  try{
+    const res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`,{
+      method:'POST',
+      headers:{'Content-Type':'application/json','x-goog-api-key':key},
+      body:JSON.stringify({contents:[{parts:[{text:'Reply with only the word OK.'}]}],generationConfig:{maxOutputTokens:8}})
+    });
+    const data=await res.json();
+    if(!res.ok) throw new Error(data.error?.message || `HTTP ${res.status}`);
+    if(!data.candidates?.length) throw new Error('মডেল থেকে উত্তর পাওয়া যায়নি।');
+    sessionStorage.setItem('gemini_api_key',key);
+    $('apiStatus').textContent='✅ Key সঠিক। এখন স্ক্যান করলে Gemini AI ব্যবহার হবে।';
+    updateApiState();
+  }catch(err){
+    $('apiStatus').textContent='❌ যাচাই হয়নি: '+err.message;
+  }finally{$('verifyGeminiBtn').disabled=false;}
+});
+updateApiState();
+
+async function imageSourceToJpeg(source){
+  let canvas;
+  if(source instanceof HTMLCanvasElement){canvas=source;}
+  else {canvas=await enhanceImage(source);}
+  const dataUrl=canvas.toDataURL('image/jpeg',0.9);
+  return dataUrl.split(',')[1];
+}
+async function geminiRecognize(source){
+  const key=getGeminiKey();
+  if(!key) throw new Error('Gemini API Key পাওয়া যায়নি।');
+  const base64=await imageSourceToJpeg(source);
+  const prompt=`Read this Bangladesh National ID (NID) card image carefully. Extract only information visibly printed on the card. Return ONLY valid JSON, no markdown, with these keys: bnName, enName, fatherBn, fatherEn, motherBn, motherEn, dob, nid, address. Use Bengali script for Bengali fields and Latin script for English fields. Do not guess missing values; use empty strings. Preserve the exact spelling and digits visible. If the card does not show an English name, leave enName empty.`;
+  const response=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`,{
+    method:'POST',
+    headers:{'Content-Type':'application/json','x-goog-api-key':key},
+    body:JSON.stringify({
+      contents:[{parts:[{text:prompt},{inline_data:{mime_type:'image/jpeg',data:base64}}]}],
+      generationConfig:{temperature:0,responseMimeType:'application/json'}
+    })
+  });
+  const data=await response.json();
+  if(!response.ok) throw new Error(data.error?.message || `Gemini API error HTTP ${response.status}`);
+  const raw=data.candidates?.[0]?.content?.parts?.map(p=>p.text||'').join('').trim();
+  if(!raw) throw new Error('Gemini কোনো লেখা ফেরত দেয়নি।');
+  let obj;
+  try{obj=JSON.parse(raw.replace(/^```json\s*/i,'').replace(/```$/,'').trim());}
+  catch(e){throw new Error('Gemini-এর JSON পড়া যায়নি। আবার চেষ্টা করুন।');}
+  return {
+    bnName:obj.bnName||'',enName:obj.enName||'',
+    fatherBn:obj.fatherBn||'',fatherEn:obj.fatherEn||'',
+    motherBn:obj.motherBn||'',motherEn:obj.motherEn||'',
+    dob:obj.dob||'',nid:obj.nid||'',address:obj.address||'',
+    confidence:null,source:'Gemini AI',rawText:JSON.stringify(obj,null,2)
+  };
+}
+
 async function fileToImages(file){
  if(file.type==='application/pdf'){
   if(!window.pdfjsLib)throw new Error('PDF লাইব্রেরি লোড হয়নি');
@@ -180,34 +277,54 @@ async function fileToImages(file){
  throw new Error('এই ফাইলের ধরন সমর্থিত নয়: '+file.name);
 }
 $('scanBtn').addEventListener('click',async()=>{
- const files=getSelectedFiles();if(!files.length){$('status').textContent='ক্যামেরা দিয়ে ছবি তুলুন, গ্যালারি থেকে ছবি নিন অথবা PDF নির্বাচন করুন।';return;}
- if(!window.Tesseract){$('status').textContent='OCR লাইব্রেরি লোড হয়নি। ইন্টারনেট সংযোগ পরীক্ষা করে পেজ রিফ্রেশ করুন।';return;}
- $('scanBtn').disabled=true;updateProgress(0);
- let worker;
- try{
-  $('status').textContent='বাংলা ও ইংরেজি OCR প্রস্তুত হচ্ছে… প্রথমবার কিছুটা সময় লাগতে পারে।';
-  worker=await Tesseract.createWorker('ben+eng',1,{logger:m=>{
-    if(m.status){$('status').textContent=`OCR প্রস্তুতি: ${m.status}${m.progress!=null?' — '+Math.round(m.progress*100)+'%':''}`;}
-  }});
-  await worker.setParameters({preserve_interword_spaces:'1',tessedit_pageseg_mode:Tesseract.PSM.AUTO});
-  let pagesTotal=0;
-  for(const file of files){if(file.type==='application/pdf'){const b=await file.arrayBuffer();const pdf=await pdfjsLib.getDocument({data:b}).promise;pagesTotal+=pdf.numPages;}else pagesTotal++;}
-  let count=0;
-  for(const file of files){
-   const pages=await fileToImages(file);
-   for(const page of pages){
-    count++;$('status').textContent=`ছবি উন্নত করা হচ্ছে ${count}/${pagesTotal}: ${page.name}`;
-    let prepared;
-    try{prepared=await enhanceImage(page.source);}catch(e){prepared=page.source;}
-    $('status').textContent=`বাংলা ও English লেখা পড়া হচ্ছে ${count}/${pagesTotal}: ${page.name}`;
-    const result=await worker.recognize(prepared);
-    const data=extract(result.data.text,result.data.confidence,page.name);
-    records.push(data);render();updateProgress(count/pagesTotal*100);
-   }
+  const files=getSelectedFiles();
+  if(!files.length){$('status').textContent='ক্যামেরা দিয়ে ছবি তুলুন, গ্যালারি থেকে ছবি নিন অথবা PDF নির্বাচন করুন।';return;}
+  const useGemini=!!getGeminiKey();
+  if(!useGemini && !window.Tesseract){$('status').textContent='OCR লাইব্রেরি লোড হয়নি। ইন্টারনেট সংযোগ পরীক্ষা করে পেজ রিফ্রেশ করুন।';return;}
+  $('scanBtn').disabled=true;updateProgress(0);
+  let worker;
+  try{
+    if(!useGemini){
+      $('status').textContent='বাংলা ও ইংরেজি Tesseract OCR প্রস্তুত হচ্ছে…';
+      worker=await Tesseract.createWorker('ben+eng',1,{logger:m=>{
+        if(m.status){$('status').textContent=`OCR প্রস্তুতি: ${m.status}${m.progress!=null?' — '+Math.round(m.progress*100)+'%':''}`;}
+      }});
+      await worker.setParameters({preserve_interword_spaces:'1',tessedit_pageseg_mode:Tesseract.PSM.AUTO});
+    }
+    let pagesTotal=0;
+    for(const file of files){
+      if(file.type==='application/pdf'){
+        const b=await file.arrayBuffer();
+        const pdf=await pdfjsLib.getDocument({data:b}).promise;
+        pagesTotal+=pdf.numPages;
+      }else pagesTotal++;
+    }
+    let count=0;
+    for(const file of files){
+      const pages=await fileToImages(file);
+      for(const page of pages){
+        count++;
+        $('status').textContent=`${useGemini?'Gemini AI':'Tesseract'} দিয়ে স্ক্যান হচ্ছে ${count}/${pagesTotal}: ${page.name}`;
+        let data;
+        if(useGemini){
+          data=await geminiRecognize(page.source);
+        }else{
+          let prepared;
+          try{prepared=await enhanceImage(page.source);}catch(e){prepared=page.source;}
+          const result=await worker.recognize(prepared);
+          data=extract(result.data.text,result.data.confidence,page.name);
+        }
+        data.source=useGemini?'Gemini AI':page.name;
+        records.push(data);render();updateProgress(count/pagesTotal*100);
+      }
+    }
+    $('status').textContent=`স্ক্যান শেষ: ${count}টি ছবি/পৃষ্ঠা পড়া হয়েছে। প্রতিটি তথ্য মূল NID-এর সঙ্গে মিলিয়ে যাচাই করুন।`;
+  }catch(err){
+    $('status').textContent='স্ক্যান করা যায়নি: '+err.message+'. API Key, ইন্টারনেট সংযোগ ও ছবি পরীক্ষা করে আবার চেষ্টা করুন।';
+  }finally{
+    if(worker)await worker.terminate();
+    $('scanBtn').disabled=false;
   }
-  $('status').textContent=`স্ক্যান শেষ: ${count}টি ছবি/পৃষ্ঠা পড়া হয়েছে। প্রতিটি তথ্য মূল NID-এর সঙ্গে মিলিয়ে যাচাই করুন।`;
- }catch(err){$('status').textContent='স্ক্যান করা যায়নি: '+err.message+'. পরিষ্কার ছবি ও ইন্টারনেট সংযোগ দিয়ে আবার চেষ্টা করুন।';}
- finally{if(worker)await worker.terminate();$('scanBtn').disabled=false;}
 });
 $('addBtn').addEventListener('click',()=>{records.push({});render();});
 $('clearBtn').addEventListener('click',()=>{if(confirm('সব স্ক্যান করা তথ্য মুছে ফেলবেন?')){records=[];$('files').value='';$('cameraInput').value='';$('pdfFiles').value='';showSelected();render();$('status').textContent='সব তথ্য মুছে ফেলা হয়েছে।';}});

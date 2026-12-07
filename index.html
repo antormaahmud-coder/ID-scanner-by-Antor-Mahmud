@@ -1,0 +1,209 @@
+ <!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Family Card NID Scanner</title>
+<style>
+:root{--bg:#080d19;--panel:#111b2d;--line:#263b59;--cyan:#13c9d8;--green:#13b981;--pink:#d946a6;--text:#f4f7fb;--muted:#a9b5c8}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#172644,#080d19 55%);color:var(--text);font-family:system-ui,"Noto Sans Bengali",sans-serif;padding:18px}
+main{max-width:850px;margin:auto}.hero,.panel{background:rgba(17,27,45,.96);border:1px solid var(--line);border-radius:22px;padding:20px;margin:14px 0;box-shadow:0 12px 35px #0005}
+.hero{text-align:center;border-top:3px solid var(--cyan)}h1{margin:4px 0 8px;font-size:clamp(24px,5vw,36px)}p{color:var(--muted);line-height:1.6}.tag{color:#68e6d2;font-weight:700}
+button,.filelabel{border:0;border-radius:12px;padding:13px 17px;background:linear-gradient(110deg,var(--green),var(--cyan));color:#04151a;font-weight:800;font-size:15px;cursor:pointer;display:inline-block}
+button.secondary{background:#263a59;color:white;border:1px solid #456080}button.danger{background:#482338;color:#ffd5e5;border:1px solid #8c4164}
+input,textarea{width:100%;background:#091323;color:white;border:1px solid #344b6c;border-radius:10px;padding:11px;font:inherit}
+input[type=file]{display:none}.upload{border:2px dashed #287c91;border-radius:16px;padding:24px;text-align:center;background:#0a1728}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>*{flex:1}.hint{font-size:13px;color:var(--muted)}#status{white-space:pre-wrap;color:#7fe6d5;margin-top:12px}
+.member{border:1px solid var(--line);border-radius:15px;padding:16px;margin:14px 0;background:#0c1728}
+.member h3{margin:0 0 12px}.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field label{display:block;color:#b8c9df;font-size:13px;margin:0 0 5px}.field.full{grid-column:1/-1}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.actions button{flex:1}
+footer{text-align:center;color:#7f8ca2;font-size:12px;padding:20px}
+@media(max-width:560px){body{padding:10px}.fields{grid-template-columns:1fr}.hero,.panel{padding:15px}.actions button{min-width:100%}}
+</style>
+</head>
+<body>
+<main>
+<section class="hero">
+  <div class="tag">✦ FAMILY CARD ASSISTANT ✦</div>
+  <h1>বাংলা ও English NID Scanner</h1>
+  <p>একাধিক সদস্যের NID ছবি স্ক্যান করে তথ্য শনাক্ত, যাচাই ও একসঙ্গে কপি করুন।</p>
+</section>
+
+<section class="panel">
+  <h2>📷 NID ছবি আপলোড</h2>
+  <p>এক বা একাধিক NID-এর পরিষ্কার ছবি নির্বাচন করুন। বাংলা ও ইংরেজি লেখা পড়ার চেষ্টা করা হবে।</p>
+  <div class="upload">
+    <p>যেভাবে ছবি দিতে চান বেছে নিন</p>
+    <div class="actions">
+      <label class="filelabel" for="cameraInput">📷 ক্যামেরা দিয়ে ছবি তুলুন</label>
+      <label class="filelabel" for="files">🖼️ গ্যালারি থেকে ছবি নিন</label>
+      <label class="filelabel" for="pdfFiles">📄 PDF নির্বাচন করুন</label>
+    </div>
+    <input id="cameraInput" type="file" accept="image/*" capture="environment">
+    <input id="files" type="file" accept="image/*" multiple>
+    <input id="pdfFiles" type="file" accept="application/pdf" multiple>
+    <p class="hint">ক্যামেরা বাটনে চাপলে ফোনের ক্যামেরা খুলতে পারে। ব্রাউজার/ফোনভেদে ক্যামেরা বা ছবি বাছাইয়ের অপশন দেখাতে পারে।</p>
+    <p class="hint" id="selectedFiles">এখনো কোনো ফাইল নির্বাচন করা হয়নি।</p>
+  </div>
+  <div class="actions">
+    <button id="scanBtn">🔎 স্ক্যান শুরু</button>
+    <button class="secondary" id="clearBtn">সব মুছুন</button>
+  </div>
+  <div id="status" role="status">স্ক্যানের জন্য ছবি নির্বাচন করুন। প্রথমবার OCR ভাষার ফাইল ইন্টারনেট থেকে লোড হবে।</div>
+</section>
+
+<section class="panel">
+  <div class="row"><h2>👨‍👩‍👧‍👦 সদস্যদের তথ্য</h2><button class="secondary" id="addBtn">+ সদস্য যোগ</button></div>
+  <div id="members"><p class="hint">এখনো কোনো তথ্য নেই। স্ক্যানের পর এখানে তথ্য আসবে।</p></div>
+  <div class="actions">
+    <button id="copyBtn">📋 সব তথ্য একসঙ্গে কপি</button>
+    <button class="secondary" id="downloadBtn">⬇ TXT ডাউনলোড</button>
+  </div>
+</section>
+
+<section class="panel">
+  <h3>গোপনীয়তা ও নির্ভুলতা</h3>
+  <p class="hint">OCR এই ব্রাউজারেই চলে; এই পেজে কোনো নিজস্ব সার্ভারে ছবি পাঠানো হয় না। OCR ভুল করতে পারে, তাই প্রতিটি ঘর NID-এর সঙ্গে মিলিয়ে সংশোধন করুন। NID নম্বর ও ঠিকানা সংবেদনশীল—অন্যের NID ব্যবহারের আগে অনুমতি নিন। এই পেজে তথ্য স্থায়ীভাবে সংরক্ষণ করা হয় না।</p>
+</section>
+<footer>Family Card Scanner • Local browser OCR • Verify every field before use</footer>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+let records=[];
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function field(label,key,value='',full=false){return `<div class="field ${full?'full':''}"><label>${label}</label><input data-key="${key}" value="${esc(value)}" autocomplete="off"></div>`;}
+function render(){
+ const root=$('members');
+ if(!records.length){root.innerHTML='<p class="hint">এখনো কোনো তথ্য নেই। স্ক্যানের পর এখানে তথ্য আসবে।</p>';return;}
+ root.innerHTML=records.map((r,i)=>`<article class="member" data-index="${i}">
+ <div class="row"><h3>সদস্য ${i+1}</h3><button class="danger remove" type="button">মুছুন</button></div>
+ <div class="fields">
+ ${field('বাংলা নাম','bnName',r.bnName)}
+ ${field('English Name (NID থেকে)','enName',r.enName)}
+ ${field('পিতার নাম (বাংলা)','fatherBn',r.fatherBn)}
+ ${field('Father Name (English)','fatherEn',r.fatherEn)}
+ ${field('মাতার নাম (বাংলা)','motherBn',r.motherBn)}
+ ${field('Mother Name (English)','motherEn',r.motherEn)}
+ ${field('জন্মতারিখ','dob',r.dob)}
+ ${field('NID নম্বর','nid',r.nid)}
+ ${field('ঠিকানা','address',r.address,true)}
+ </div><p class="hint">ইংরেজি নাম NID-তে না থাকলে ফাঁকা রাখুন; অনুমান করা বানান যাচাই ছাড়া ব্যবহার করবেন না।</p>
+ </article>`).join('');
+ root.querySelectorAll('.member input').forEach(inp=>inp.addEventListener('input',e=>{
+   const i=Number(e.target.closest('.member').dataset.index);records[i][e.target.dataset.key]=e.target.value;
+ }));
+ root.querySelectorAll('.remove').forEach(btn=>btn.addEventListener('click',e=>{
+   const i=Number(e.target.closest('.member').dataset.index);records.splice(i,1);render();
+ }));
+}
+function clean(s){return (s||'').replace(/[ \t]+/g,' ').trim();}
+function afterLabel(lines,patterns){
+ for(let i=0;i<lines.length;i++){
+   const line=lines[i];
+   for(const p of patterns){
+     const m=line.match(p);
+     if(m){let v=clean(line.slice(m.index+m[0].length).replace(/^[:：\- ]+/,''));
+       if(v.length>1)return v;
+       if(lines[i+1])return clean(lines[i+1]);
+     }
+   }
+ }
+ return '';
+}
+function extract(text){
+ const lines=text.split(/\r?\n/).map(clean).filter(Boolean);
+ const joined=lines.join(' ');
+ const date=(joined.match(/\b(?:0?[1-9]|[12]\d|3[01])[-/.](?:0?[1-9]|1[0-2])[-/.](?:19|20)?\d{2}\b/)||[])[0]||'';
+ const nid=(joined.match(/\b\d{10,17}\b/)||[])[0]||'';
+ return {
+  bnName:afterLabel(lines,[/নাম\s*[:：]?/,/নামঃ/]),
+  enName:afterLabel(lines,[/Name\s*[:：]?/i]),
+  fatherBn:afterLabel(lines,[/পিতা(?:র নাম)?\s*[:：]?/,/পিতার নামঃ/]),
+  fatherEn:afterLabel(lines,[/Father(?:'s)? Name\s*[:：]?/i]),
+  motherBn:afterLabel(lines,[/মাতা(?:র নাম)?\s*[:：]?/,/মাতার নামঃ/]),
+  motherEn:afterLabel(lines,[/Mother(?:'s)? Name\s*[:：]?/i]),
+  dob:afterLabel(lines,[/জন্ম তারিখ\s*[:：]?/,/Date of Birth\s*[:：]?/i])||date,
+  nid:afterLabel(lines,[/জাতীয় পরিচয়পত্র নম্বর\s*[:：]?/,/NID No\.?\s*[:：]?/i,/ID NO\.?\s*[:：]?/i])||nid,
+  address:afterLabel(lines,[/ঠিকানা\s*[:：]?/,/Address\s*[:：]?/i])
+ };
+}
+function getSelectedFiles(){
+ return [...$('files').files,...$('cameraInput').files,...$('pdfFiles').files];
+}
+function showSelected(){
+ const fs=getSelectedFiles();
+ $('selectedFiles').textContent=fs.length?`নির্বাচিত ফাইল: ${fs.map(f=>f.name).join(', ')}`:'এখনো কোনো ফাইল নির্বাচন করা হয়নি।';
+}
+['files','cameraInput','pdfFiles'].forEach(id=>$(id).addEventListener('change',showSelected));
+
+async function fileToImages(file){
+ if(file.type==='application/pdf'){
+  if(!window.pdfjsLib)throw new Error('PDF লাইব্রেরি লোড হয়নি');
+  pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  const bytes=await file.arrayBuffer();
+  const pdf=await pdfjsLib.getDocument({data:bytes}).promise;
+  const images=[];
+  for(let n=1;n<=pdf.numPages;n++){
+   $('status').textContent=`${file.name}: PDF পৃষ্ঠা ${n}/${pdf.numPages} প্রস্তুত হচ্ছে`;
+   const page=await pdf.getPage(n);
+   const viewport=page.getViewport({scale:1.8});
+   const canvas=document.createElement('canvas');
+   canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);
+   await page.render({canvasContext:canvas.getContext('2d'),viewport}).promise;
+   images.push({source:canvas,name:`${file.name} — পৃষ্ঠা ${n}`});
+  }
+  return images;
+ }
+ if(file.type.startsWith('image/'))return [{source:file,name:file.name}];
+ throw new Error('এই ফাইলের ধরন সমর্থিত নয়: '+file.name);
+}
+$('scanBtn').addEventListener('click',async()=>{
+ const files=getSelectedFiles();if(!files.length){$('status').textContent='ক্যামেরা দিয়ে ছবি তুলুন, গ্যালারি থেকে ছবি নিন অথবা PDF নির্বাচন করুন।';return;}
+ if(!window.Tesseract){$('status').textContent='OCR লাইব্রেরি লোড হয়নি। ইন্টারনেট সংযোগ পরীক্ষা করে পেজ রিফ্রেশ করুন।';return;}
+ $('scanBtn').disabled=true;
+ let worker;
+ try{
+  $('status').textContent='OCR প্রস্তুত হচ্ছে…';
+  worker=await Tesseract.createWorker('ben+eng',1,{logger:m=>{
+    if(m.status)$('status').textContent=`${m.status}${m.progress!=null?' — '+Math.round(m.progress*100)+'%':''}`;
+  }});
+  let count=0;
+  for(const file of files){
+   const pages=await fileToImages(file);
+   for(const page of pages){
+    count++;
+    $('status').textContent=`স্ক্যান হচ্ছে ${count}: ${page.name}`;
+    const result=await worker.recognize(page.source);
+    const data=extract(result.data.text);
+    data.source=page.name;records.push(data);render();
+   }
+  }
+  $('status').textContent='স্ক্যান শেষ। প্রতিটি তথ্য মূল NID/PDF-এর সঙ্গে মিলিয়ে সংশোধন করুন। OCR ভুল করতে পারে।';
+ }catch(err){$('status').textContent='স্ক্যান করা যায়নি: '+err.message+'. পরিষ্কার ছবি ও ইন্টারনেট সংযোগ দিয়ে আবার চেষ্টা করুন।';}
+ finally{if(worker)await worker.terminate();$('scanBtn').disabled=false;}
+});
+$('addBtn').addEventListener('click',()=>{records.push({});render();});
+$('clearBtn').addEventListener('click',()=>{if(confirm('সব স্ক্যান করা তথ্য মুছে ফেলবেন?')){records=[];$('files').value='';$('cameraInput').value='';$('pdfFiles').value='';showSelected();render();$('status').textContent='সব তথ্য মুছে ফেলা হয়েছে।';}});
+function allText(){return records.map((r,i)=>[
+`সদস্য ${i+1}`,
+`বাংলা নাম: ${r.bnName||''}`,`English Name: ${r.enName||''}`,
+`পিতার নাম: ${r.fatherBn||''}`,`Father Name: ${r.fatherEn||''}`,
+`মাতার নাম: ${r.motherBn||''}`,`Mother Name: ${r.motherEn||''}`,
+`জন্মতারিখ: ${r.dob||''}`,`NID নম্বর: ${r.nid||''}`,`ঠিকানা: ${r.address||''}`
+].join('\n')).join('\n\n--------------------\n\n');}
+$('copyBtn').addEventListener('click',async()=>{
+ if(!records.length){alert('কপি করার মতো তথ্য নেই।');return;}
+ try{await navigator.clipboard.writeText(allText());alert('সব সদস্যের তথ্য কপি হয়েছে।');}
+ catch(e){const t=document.createElement('textarea');t.value=allText();document.body.appendChild(t);t.select();document.execCommand('copy');t.remove();alert('কপি সম্পন্ন।');}
+});
+$('downloadBtn').addEventListener('click',()=>{
+ if(!records.length){alert('ডাউনলোড করার মতো তথ্য নেই।');return;}
+ const blob=new Blob([allText()],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download='family-card-information.txt';a.click();URL.revokeObjectURL(url);
+});
+</script>
+</body>
+</html>
